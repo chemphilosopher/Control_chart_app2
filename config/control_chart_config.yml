@@ -1,0 +1,74 @@
+# Control Chart Configuration for Pharmaceutical Analytical Methods
+# Conforms to ICH Q2(R2)/Q14 and USP <1032>/<1033>/<1034> guidance
+
+parameters:
+  - parameter_name: potency
+    chart_type: I-MR  # Individual and Moving Range chart
+    transform: none
+    baseline_start_date: 2025-01-05
+    baseline_end_date: 2025-01-30
+    min_baseline_points: 15
+
+    # Control rules to apply (Western Electric / Nelson)
+    rules:
+      rule1_3sigma: true          # Any point beyond ±3σ
+      rule2_2of3_in_zone_a: true  # 2 out of 3 consecutive points in Zone A or beyond
+      rule3_4of5_in_zone_b: true  # 4 out of 5 consecutive points in Zone B or beyond
+      rule4_9_consecutive_same_side: true  # 9 consecutive points on same side of center
+      rule5_6_trending: true      # 6 consecutive points all increasing or decreasing
+      rule6_15_in_zone_c: true    # 15 consecutive points in Zone C
+      rule7_8_outside_zone_c: true # 8 consecutive points outside Zone C
+
+    # Optional: specification limits (not control limits)
+    spec_lower: 95.0
+    spec_upper: 105.0
+
+  - parameter_name: slope
+    chart_type: EWMA  # Exponentially Weighted Moving Average
+    transform: none
+    baseline_start_date: 2025-01-05
+    baseline_end_date: 2025-01-30
+    min_baseline_points: 15
+
+    # EWMA-specific parameters
+    ewma_lambda: 0.2  # Smoothing parameter (0 < λ ≤ 1)
+    ewma_L: 3.0       # Width of control limits (typically 2.7-3.0)
+
+    rules:
+      rule1_3sigma: true
+      rule4_9_consecutive_same_side: true
+      rule5_6_trending: true
+
+    spec_lower: 1.20
+    spec_upper: 1.30
+
+  - parameter_name: EC50
+    chart_type: CUSUM  # Cumulative Sum chart
+    transform: log10   # Log transform for EC50 (typically log-normal)
+    baseline_start_date: 2025-01-05
+    baseline_end_date: 2025-01-30
+    min_baseline_points: 15
+
+    # CUSUM-specific parameters
+    cusum_k: 0.5      # Reference value (typically 0.5σ or 1.0σ)
+    cusum_h: 4.0      # Decision interval (typically 4-5σ)
+    cusum_type: two-sided  # 'one-sided' or 'two-sided'
+
+    rules:
+      rule1_3sigma: true  # Applied to CUSUM statistics
+
+# Global settings
+global:
+  # Statistical constants
+  mr_d2: 1.128  # d2 constant for n=2 (moving range)
+  mr_d3: 0.853  # d3 constant for n=2
+
+  # Plotting preferences
+  figure_width: 12
+  figure_height: 8
+  dpi: 300
+
+  # Reporting
+  output_format: png  # png, pdf, or svg
+  generate_markdown_report: true
+  generate_excel_summary: false
